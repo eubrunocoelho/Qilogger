@@ -1,0 +1,76 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Criar pasta debug",
+      "type": "shell",
+      "command": "if not exist \"${workspaceFolder}\\debug\" mkdir \"${workspaceFolder}\\debug\"",
+      "options": {
+        "shell": {
+          "executable": "cmd.exe",
+          "args": ["/d", "/c"]
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    },
+    {
+      "type": "cppbuild",
+      "label": "C/C++: g++ build active file",
+      "dependsOn": ["Criar pasta debug"],
+      "command": "C:/msys64/ucrt64/bin/g++.exe",
+      "args": [
+        "-fdiagnostics-color=always",
+        "-g",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-finput-charset=UTF-8",
+        "-fexec-charset=UTF-8",
+        "${file}",
+        "-o",
+        "${workspaceFolder}\\debug\\${fileBasenameNoExtension}.exe"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": ["$gcc"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "detail": "Compila o arquivo ativo com UTF-8 em debug/"
+    },
+    {
+      "label": "Executar em janela externa",
+      "type": "shell",
+      "command": "start \"\" cmd /c \"chcp 65001 >nul && ${fileBasenameNoExtension}.exe & pause\"",
+      "options": {
+        "cwd": "${workspaceFolder}\\debug",
+        "shell": {
+          "executable": "cmd.exe",
+          "args": ["/d", "/c"]
+        }
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "never"
+      }
+    },
+    {
+      "label": "Compilar e executar",
+      "dependsOn": [
+        "C/C++: g++ build active file",
+        "Executar em janela externa"
+      ],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

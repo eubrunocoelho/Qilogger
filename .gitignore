@@ -1,0 +1,57 @@
+# Executáveis e binários
+*.exe
+*.out
+*.app
+*.dll
+*.so
+*.dylib
+
+# Objetos e bibliotecas compiladas
+*.o
+*.obj
+*.a
+*.lib
+*.ilk
+*.pdb
+
+# Arquivos de depuração
+*.dSYM/
+*.stackdump
+core
+core.*
+
+# Pastas de build (CMake)
+build/
+out/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# VSCode: ignora configurações pessoais, mantém as do projeto
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/c_cpp_properties.json
+!.vscode/settings.json
+
+# Cache de IntelliSense
+.cache/
+*.ipch
+*.VC.db
+*.VC.opendb
+
+# Sistema operacional
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs e temporários
+*.log
+*.tmp
+
+# Debug
+debug/
