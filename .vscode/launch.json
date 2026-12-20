@@ -8,7 +8,7 @@
       "program": "${workspaceFolder}\\debug\\${fileBasenameNoExtension}.exe",
       "args": [],
       "stopAtEntry": false,
-      "cwd": "${workspaceFolder}",
+      "cwd": "${workspaceFolder}\\debug",
       "environment": [],
       "externalConsole": true,
       "MIMode": "gdb",
