@@ -8,7 +8,7 @@ int main()
 {
     SetConsoleOutputCP(CP_UTF8);
 
-    // Localiza o executável
+    // Locate the executable.
     wchar_t executablePath[MAX_PATH];
 
     GetModuleFileNameW(
@@ -19,7 +19,7 @@ int main()
     std::filesystem::path basePath =
         std::filesystem::path(executablePath).parent_path();
 
-    // Instancia os componentes
+    // Instantiate the components.
     KeyboardReader reader;
 
     FileWriter writer(

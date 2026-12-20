@@ -1,6 +1,9 @@
 #include "FileWriter.h"
 
+#include "infrastructure/keyboard/KeyboardMapper.h"
+
 #include <iomanip>
+#include <cstdint>
 
 FileWriter::FileWriter(const std::filesystem::path &path)
 {
@@ -19,6 +22,9 @@ void FileWriter::write(const KeyEvent &event)
     if (!file)
         return;
 
+    const std::string keyName =
+        KeyboardMapper::toKeyName(event);
+
     file << (event.pressed ? "PRESSED" : "RELEASED")
          << " | VK: " << event.virtualKey
          << " | SCAN: " << event.scanCode
@@ -26,6 +32,7 @@ void FileWriter::write(const KeyEvent &event)
          << std::hex
          << static_cast<std::uint32_t>(event.character)
          << std::dec
+         << " | KEY: " << keyName
          << '\n';
 
     file.flush();

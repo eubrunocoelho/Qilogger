@@ -36,6 +36,7 @@
         "${workspaceFolder}/src/main.cpp",
         "${workspaceFolder}/src/application/KeyboardMonitor.cpp",
         "${workspaceFolder}/src/infrastructure/keyboard/KeyboardReader.cpp",
+        "${workspaceFolder}/src/infrastructure/keyboard/KeyboardMapper.cpp",
         "${workspaceFolder}/src/infrastructure/storage/FileWriter.cpp",
 
         "-o",
