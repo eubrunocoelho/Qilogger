@@ -22,8 +22,8 @@ int WINAPI wWinMain(
 
     KeyboardReader reader;
 
-    FileWriter writer(
-        basePath / "files" / "keyboard.txt");
+    // O FileWriter agora recebe o DIRETÓRIO, não o arquivo.
+    FileWriter writer(basePath / "files");
 
     if (!writer.isOpen())
         return 1;
