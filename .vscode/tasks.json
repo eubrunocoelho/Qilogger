@@ -12,9 +12,7 @@
         }
       },
       "problemMatcher": [],
-      "presentation": {
-        "reveal": "silent"
-      }
+      "presentation": { "reveal": "silent" }
     },
     {
       "type": "cppbuild",
@@ -29,6 +27,8 @@
         "-Wextra",
         "-finput-charset=UTF-8",
         "-fexec-charset=UTF-8",
+        "-mwindows",
+        "-municode",
 
         "-I",
         "${workspaceFolder}/src",
@@ -42,20 +42,15 @@
         "-o",
         "${workspaceFolder}\\debug\\main.exe"
       ],
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
+      "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": ["$gcc"],
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "detail": "Compila todo o projeto C++20 com UTF-8 em debug/"
+      "group": { "kind": "build", "isDefault": true },
+      "detail": "Compila como subsistema Windows (sem consola) com hook global de teclado"
     },
     {
-      "label": "Executar em janela externa",
+      "label": "Executar em segundo plano",
       "type": "shell",
-      "command": "start \"\" cmd /c \"chcp 65001 >nul && main.exe & pause\"",
+      "command": "start \"\" \"${workspaceFolder}\\debug\\main.exe\"",
       "options": {
         "cwd": "${workspaceFolder}\\debug",
         "shell": {
@@ -64,18 +59,13 @@
         }
       },
       "problemMatcher": [],
-      "presentation": {
-        "reveal": "never"
-      }
+      "presentation": { "reveal": "never" }
     },
     {
       "label": "Compilar e executar",
-      "dependsOn": ["C/C++: g++ build project", "Executar em janela externa"],
+      "dependsOn": ["C/C++: g++ build project", "Executar em segundo plano"],
       "dependsOrder": "sequence",
-      "group": {
-        "kind": "test",
-        "isDefault": true
-      },
+      "group": { "kind": "test", "isDefault": true },
       "problemMatcher": []
     }
   ]
