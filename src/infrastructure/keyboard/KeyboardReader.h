@@ -4,6 +4,7 @@
 #include "domain/KeyEvent.h"
 #include <windows.h>
 #include <functional>
+#include <unordered_map>
 
 class KeyboardReader
 {
@@ -28,6 +29,9 @@ private:
 
     HHOOK hook = nullptr;
     Callback callback;
+
+    // Último caractere visto por virtualKey, para reutilizar no release.
+    std::unordered_map<std::uint16_t, char32_t> lastChar;
 
     static KeyboardReader *instance;
 };

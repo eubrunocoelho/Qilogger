@@ -261,20 +261,26 @@ namespace
 
 std::string KeyboardMapper::toKeyName(const KeyEvent &event)
 {
-    // First, check if it's a special key.
+    // 1. Teclas especiais (F1, ENTER, etc.)
     std::string specialKey = mapVirtualKey(event.virtualKey);
-
     if (!specialKey.empty())
         return specialKey;
 
-    // If it's a key that produces a character,
-    // use the character received from the console.
+    // 2. Caracteres Unicode (case-sensitive: 'a' != 'A')
     if (event.character >= 0x20 &&
         event.character != 0x7F &&
         event.character <= 0x10FFFF)
     {
         return unicodeToUtf8(event.character);
     }
+
+    // 3. Fallback: letras A-Z e dígitos 0-9 sem info de Shift.
+    //      Só chega aqui se o character for 0 (ex.: release sem lastChar,
+    //      ou dead key). Retorna a forma maiúscula como aproximação.
+    if (event.virtualKey >= 0x41 && event.virtualKey <= 0x5A)
+        return std::string(1, static_cast<char>(event.virtualKey));
+    if (event.virtualKey >= 0x30 && event.virtualKey <= 0x39)
+        return std::string(1, static_cast<char>(event.virtualKey));
 
     return "UNKNOWN";
 }
