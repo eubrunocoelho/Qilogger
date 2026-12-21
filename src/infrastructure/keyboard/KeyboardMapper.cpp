@@ -257,30 +257,51 @@ namespace
             return "";
         }
     }
+
+    // Mapeia caracteres de dead key (isolados) para nomes legíveis.
+    // ABNT2/pt-BR usa: ´ (agudo), ` (grave), ~ (til), ^ (circunflexo), ¨ (trema).
+    std::string mapDeadKey(char32_t ch)
+    {
+        switch (ch)
+        {
+        case 0x00B4:
+            return "ACUTE"; // ´
+        case 0x0060:
+            return "GRAVE"; // `
+        case 0x007E:
+            return "TILDE"; // ~
+        case 0x005E:
+            return "CIRCUMFLEX"; // ^
+        case 0x00A8:
+            return "DIAERESIS"; // ¨
+        case 0x00B8:
+            return "CEDILLA"; // ¸
+        default:
+            return "";
+        }
+    }
 }
 
 std::string KeyboardMapper::toKeyName(const KeyEvent &event)
 {
-    // 1. Teclas especiais (F1, ENTER, etc.)
+    // 1. Teclas especiais (F1, ENTER, CAPS_LOCK, etc.)
     std::string specialKey = mapVirtualKey(event.virtualKey);
     if (!specialKey.empty())
         return specialKey;
 
-    // 2. Caracteres Unicode (case-sensitive: 'a' != 'A')
+    // 2. Caractere Unicode (letras A-Z, acentos compostos, símbolos)
     if (event.character >= 0x20 &&
         event.character != 0x7F &&
         event.character <= 0x10FFFF)
     {
+        // Dead key isolada? (ex.: ´ → ACUTE)
+        std::string deadName = mapDeadKey(event.character);
+        if (!deadName.empty())
+            return deadName;
+
+        // Caractere normal ou composto (ex.: á, A, a, 1, @)
         return unicodeToUtf8(event.character);
     }
-
-    // 3. Fallback: letras A-Z e dígitos 0-9 sem info de Shift.
-    //      Só chega aqui se o character for 0 (ex.: release sem lastChar,
-    //      ou dead key). Retorna a forma maiúscula como aproximação.
-    if (event.virtualKey >= 0x41 && event.virtualKey <= 0x5A)
-        return std::string(1, static_cast<char>(event.virtualKey));
-    if (event.virtualKey >= 0x30 && event.virtualKey <= 0x39)
-        return std::string(1, static_cast<char>(event.virtualKey));
 
     return "UNKNOWN";
 }

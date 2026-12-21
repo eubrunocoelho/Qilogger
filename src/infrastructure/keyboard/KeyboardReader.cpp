@@ -7,33 +7,50 @@ KeyboardReader *KeyboardReader::instance = nullptr;
 
 namespace
 {
-    // Converte um vkCode + scanCode em caractere Unicode,
-    // respeitando layout, Shift e Caps Lock.
-    char32_t vkToChar(std::uint16_t vkCode, std::uint16_t scanCode)
+    // Resultado da tradução de uma tecla
+    struct Translation
     {
+        char32_t character = 0; // caractere final (composto ou normal)
+        bool isDeadKey = false; // true se esta tecla é uma dead key
+        char32_t deadChar = 0;  // caractere da dead key em si (ex.: ´)
+    };
+
+    Translation translateKey(
+        std::uint16_t vkCode,
+        std::uint16_t scanCode)
+    {
+        Translation result;
+
         std::array<BYTE, 256> keyState{};
         if (!GetKeyboardState(keyState.data()))
-            return 0;
+            return result;
 
         wchar_t buffer[8] = {};
 
-        const int result = ToUnicodeEx(
+        // Flag 0x4: não alterar o estado do teclado (evita corromper dead keys)
+        const int ret = ToUnicodeEx(
             vkCode,
             scanCode,
             keyState.data(),
             buffer,
             static_cast<int>(std::size(buffer)),
-            0,
+            0x4,
             GetKeyboardLayout(0));
 
-        if (result <= 0)
-            return 0;
+        if (ret < 0)
+        {
+            // Dead key: buffer[0] contém a representação espaçada da dead key
+            result.isDeadKey = true;
+            result.deadChar = static_cast<char32_t>(buffer[0]);
+            result.character = 0;
+        }
+        else if (ret > 0)
+        {
+            // Caractere normal ou composto
+            result.character = static_cast<char32_t>(buffer[0]);
+        }
 
-        const wchar_t wc = buffer[0];
-        if (wc == 0)
-            return 0;
-
-        return static_cast<char32_t>(wc);
+        return result;
     }
 }
 
@@ -94,26 +111,44 @@ LRESULT CALLBACK KeyboardReader::hookProc(
         KeyEvent event{};
         event.virtualKey = static_cast<std::uint16_t>(kb->vkCode);
         event.scanCode = static_cast<std::uint16_t>(kb->scanCode);
-        event.pressed = (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN);
+        event.pressed = (wParam == WM_KEYDOWN ||
+                         wParam == WM_SYSKEYDOWN);
 
         if (event.pressed)
         {
-            // No press, converte o caractere respeitando Shift/Caps Lock.
-            event.character = vkToChar(event.virtualKey, event.scanCode);
+            Translation tr = translateKey(event.virtualKey, event.scanCode);
+
+            if (tr.isDeadKey)
+            {
+                // Esta tecla é uma dead key.
+                // Registra o caractere da dead key para exibição (ex.: ´)
+                // e guarda o estado pendente.
+                instance->pendingDeadKey = tr.deadChar;
+                event.character = tr.deadChar;
+            }
+            else if (instance->pendingDeadKey != 0 && tr.character != 0)
+            {
+                // Há dead key pendente e esta tecla produziu caractere composto.
+                // ToUnicodeEx já retornou o caractere composto (ex.: á).
+                event.character = tr.character;
+                instance->pendingDeadKey = 0;
+            }
+            else
+            {
+                // Tecla normal.
+                event.character = tr.character;
+            }
 
             if (event.character != 0)
                 instance->lastChar[event.virtualKey] = event.character;
         }
         else
         {
-            // No release, reutiliza o último caractere visto para esta tecla.
-            // Isso garante que o nome da tecla (ex.: 'a' vs 'A') apareça
-            // também no evento de soltura.
+            // Release: reutiliza o último caractere visto.
             auto it = instance->lastChar.find(event.virtualKey);
             event.character = (it != instance->lastChar.end()) ? it->second : 0;
         }
 
-        // O callback apenas enfileira - não pode bloquear
         if (instance->callback)
             instance->callback(event);
     }

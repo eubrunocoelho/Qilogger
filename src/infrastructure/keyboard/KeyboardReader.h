@@ -14,14 +14,8 @@ public:
     KeyboardReader();
     ~KeyboardReader();
 
-    // Instala o hook global de teclado.
     bool start(Callback callback);
-
-    // Remove o hook.
     void stop();
-
-    // Deve ser chamado periodicamente (ou usar GetMessage) para
-    // bombear mensagens do thread que instalou o hook.
     void pumpMessages();
 
 private:
@@ -32,6 +26,10 @@ private:
 
     // Último caractere visto por virtualKey, para reutilizar no release.
     std::unordered_map<std::uint16_t, char32_t> lastChar;
+
+    // Dead key pendente (ex.: '´' aguardando 'a' para virar 'á').
+    // 0 = nenhuma dead key pendente.
+    char32_t pendingDeadKey = 0;
 
     static KeyboardReader *instance;
 };
